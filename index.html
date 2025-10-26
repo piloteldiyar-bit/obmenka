@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Money Hustle - Обменка</title>
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Добавим кастомный шрифт для вайба */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Стили для скроллбара в админ-консоли */
+        #adminResult::-webkit-scrollbar {
+            width: 8px;
+        }
+        #adminResult::-webkit-scrollbar-track {
+            background: #1f2937; /* bg-gray-800 */
+        }
+        #adminResult::-webkit-scrollbar-thumb {
+            background: #374151; /* bg-gray-700 */
+            border-radius: 4px;
+        }
+        #adminResult::-webkit-scrollbar-thumb:hover {
+            background: #4b5563; /* bg-gray-600 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-4xl md:text-5xl font-black text-center mb-8 text-emerald-400 drop-shadow-lg">
+            BIG MONEY HUSTLE
+        </h1>
+
+        <!-- Контейнер для двух панелей -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- ============================================= -->
+            <!-- ПАНЕЛЬ КЛИЕНТА (КУПИТЬ / ПРОДАТЬ) -->
+            <!-- ============================================= -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-2xl border border-gray-700">
+                <h2 class="text-3xl font-bold mb-6 text-emerald-400">Клиентский Терминал</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="userCurrency" class="block text-sm font-medium text-gray-400 mb-1">Валюта</label>
+                        <select id="userCurrency" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-3 text-lg focus:ring-emerald-500 focus:border-emerald-500">
+                            <option value="USD">USD (Доллар)</option>
+                            <option value="EUR">EUR (Евро)</option>
+                            <option value="RUB">RUB (Рубль)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="userAmount" class="block text-sm font-medium text-gray-400 mb-1">Сумма</label>
+                        <input type="number" id="userAmount" placeholder="Например: 100" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-3 text-lg focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 pt-4">
+                        <button onclick="handleBuy()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-lg text-lg transition duration-200 shadow-lg">
+                            КУПИТЬ (у нас)
+                        </button>
+                        <button onclick="handleSell()" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-3 px-4 rounded-lg text-lg transition duration-200 shadow-lg">
+                            ПРОДАТЬ (нам)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Зона для ответов юзеру -->
+                <div id="userResult" class="mt-6 p-4 rounded-lg bg-gray-900 min-h-[50px] text-center font-medium">
+                    (Ожидание операции...)
+                </div>
+            </div>
+
+            <!-- ============================================= -->
+            <!-- ПАНЕЛЬ АДМИНА -->
+            <!-- ============================================= -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-2xl border border-gray-700 space-y-8">
+                <h2 class="text-3xl font-bold text-rose-400">Панель Админа</h2>
+
+                <!-- Ввод токена -->
+                <div>
+                    <label for="adminToken" class="block text-sm font-medium text-gray-400 mb-1">Токен Доступа</label>
+                    <input type="password" id="adminToken" placeholder="Введи свой админ-пароль" value="090507070508EF" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-3 focus:ring-rose-500 focus:border-rose-500">
+                </div>
+
+                <!-- Управление кассой -->
+                <div class="border-t border-gray-700 pt-6">
+                    <h3 class="text-xl font-semibold mb-4 text-rose-300">Управление Кассой</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="number" id="adminAmountKassa" placeholder="Сумма" class="bg-gray-700 border border-gray-600 rounded-lg p-2">
+                        <select id="adminCurrencyKassa" class="bg-gray-700 border border-gray-600 rounded-lg p-2">
+                            <option value="KGS">KGS</option>
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                            <option value="RUB">RUB</option>
+                        </select>
+                        <button onclick="handleAddKassa()" class="md:col-span-2 w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                            Пополнить кассу
+                        </button>
+                    </div>
+                    <button onclick="handleViewKassa()" class="mt-4 w-full bg-gray-600 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                        Показать кассу
+                    </button>
+                </div>
+                
+                <!-- Управление курсами -->
+                <div class="border-t border-gray-700 pt-6">
+                    <h3 class="text-xl font-semibold mb-4 text-rose-300">Управление Курсами</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <input type="number" step="0.01" id="adminNewRate" placeholder="Новый курс" class="bg-gray-700 border border-gray-600 rounded-lg p-2">
+                        <select id="adminCurrencyRate" class="bg-gray-700 border border-gray-600 rounded-lg p-2">
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                            <option value="RUB">RUB</option>
+                        </select>
+                        <select id="adminTypeRate" class="bg-gray-700 border border-gray-600 rounded-lg p-2">
+                            <option value="buy">buy (Покупка)</option>
+                            <option value="sell">sell (Продажа)</option>
+                        </select>
+                        <button onclick="handleChangeRate()" class="md:col-span-3 w-full bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                            Изменить курс
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Консоль ответов админа -->
+                <div class="border-t border-gray-700 pt-6">
+                     <button onclick="handleViewHistory()" class="mb-4 w-full bg-gray-600 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-lg transition duration-200">
+                        Показать историю
+                    </button>
+                    <div id="adminResult" class="text-sm bg-gray-900 p-4 rounded-lg overflow-auto h-48 border border-gray-700">
+                        (Админ-консоль...)
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================= -->
+    <!-- СКРИПТЫ (JS) -->
+    <!-- ============================================= -->
+    <script>
+        // --- Хелпер для показа сообщений ---
+        function showMessage(message, elementId, isError = false) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            if (isError) {
+                el.classList.add('text-red-400');
+                el.classList.remove('text-green-400');
+            } else {
+                el.classList.add('text-green-400');
+                el.classList.remove('text-red-400');
+            }
+        }
+
+        // --- Хелпер для токена ---
+        function getAdminToken() {
+            return document.getElementById('adminToken').value;
+        }
+
+        // --- Обработчик ПОКУПКИ (Юзер) ---
+        async function handleBuy() {
+            const currency = document.getElementById('userCurrency').value;
+            const amount = document.getElementById('userAmount').value;
+            
+            if (!amount) {
+                showMessage('Введи сумму, бро', 'userResult', true);
+                return;
+            }
+
+            try {
+                const res = await fetch(`/buy?currency=${currency}&amount=${amount}`);
+                const text = await res.text();
+                showMessage(text, 'userResult', !res.ok);
+            } catch (e) {
+                showMessage('Сервак лежит, бро. ' + e.message, 'userResult', true);
+            }
+        }
+
+        // --- Обработчик ПРОДАЖИ (Юзер) ---
+        async function handleSell() {
+            const currency = document.getElementById('userCurrency').value;
+            const amount = document.getElementById('userAmount').value;
+
+            if (!amount) {
+                showMessage('Введи сумму, бро', 'userResult', true);
+                return;
+            }
+
+            try {
+                const res = await fetch(`/sell?currency=${currency}&amount=${amount}`);
+                const text = await res.text();
+                showMessage(text, 'userResult', !res.ok);
+            } catch (e) {
+                showMessage('Сервак лежит, бро. ' + e.message, 'userResult', true);
+            }
+        }
+
+        // --- АДМИН: Показать кассу ---
+        async function handleViewKassa() {
+            const token = getAdminToken();
+            const consoleEl = document.getElementById('adminResult');
+            consoleEl.innerHTML = 'Загрузка...';
+
+            try {
+                const res = await fetch(`/kassa?t=${token}`);
+                const text = await res.text();
+                if (!res.ok) {
+                    consoleEl.innerHTML = `<span class="text-red-400">${text}</span>`;
+                } else {
+                    consoleEl.innerHTML = `<span class="text-yellow-400">${text}</span>`;
+                }
+            } catch (e) {
+                consoleEl.innerHTML = `<span class="text-red-400">Сервак лежит. ${e.message}</span>`;
+            }
+        }
+
+        // --- АДМИН: Пополнить кассу ---
+        async function handleAddKassa() {
+            const token = getAdminToken();
+            const currency = document.getElementById('adminCurrencyKassa').value;
+            const amount = document.getElementById('adminAmountKassa').value;
+            const consoleEl = document.getElementById('adminResult');
+
+            if (!amount) {
+                consoleEl.innerHTML = '<span class="text-red-400">Введи сумму пополнения.</span>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`/add_to_kassa?currency=${currency}&amount=${amount}&t=${token}`);
+                const text = await res.text();
+                if (!res.ok) {
+                    consoleEl.innerHTML = `<span class="text-red-400">${text}</span>`;
+                } else {
+                    consoleEl.innerHTML = `<span class="text-green-400">${text}</span>`;
+                    // Обновим инфу в "Показать кассу"
+                    handleViewKassa(); 
+                }
+            } catch (e) {
+                consoleEl.innerHTML = `<span class="text-red-400">Сервак лежит. ${e.message}</span>`;
+            }
+        }
+
+        // --- АДМИН: Изменить курс ---
+        async function handleChangeRate() {
+            const token = getAdminToken();
+            const currency = document.getElementById('adminCurrencyRate').value;
+            const type = document.getElementById('adminTypeRate').value;
+            const new_rate = document.getElementById('adminNewRate').value;
+            const consoleEl = document.getElementById('adminResult');
+
+            if (!new_rate) {
+                consoleEl.innerHTML = '<span class="text-red-400">Введи новый курс.</span>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`/change_rate?currency=${currency}&type=${type}&new_rate=${new_rate}&t=${token}`);
+                const text = await res.text();
+                if (!res.ok) {
+                    consoleEl.innerHTML = `<span class="text-red-400">${text}</span>`;
+                } else {
+                    consoleEl.innerHTML = `<span class="text-green-400">${text}</span>`;
+                }
+            } catch (e) {
+                consoleEl.innerHTML = `<span class="text-red-400">Сервак лежит. ${e.message}</span>`;
+            }
+        }
+
+        // --- АДМИН: Показать историю ---
+        async function handleViewHistory() {
+            const token = getAdminToken();
+            const consoleEl = document.getElementById('adminResult');
+            consoleEl.innerHTML = 'Загрузка...';
+
+            try {
+                const res = await fetch(`/history?t=${token}`);
+                if (!res.ok) {
+                    const text = await res.text();
+                    consoleEl.innerHTML = `<span class="text-red-400">${text}</span>`;
+                    return;
+                }
+
+                const data = await res.json();
+                if (data.length === 0) {
+                    consoleEl.innerHTML = '<span class="text-gray-500">(История операций пуста)</span>';
+                    return;
+                }
+
+                // Рендерим историю красиво
+                let html = '<ul class="space-y-2">';
+                data.slice().reverse().forEach(item => {
+                    const date = new Date(item.timestamp).toLocaleString('ru-RU');
+                    const kgs = parseFloat(item.kgs).toFixed(2);
+                    if (item.type === 'buy') {
+                        // Юзер купил (мы продали)
+                        html += `<li class="text-green-400">[${date}] <b>${item.type.toUpperCase()}</b>: Клиент купил ${item.amount} ${item.currency} за ${kgs} KGS</li>`;
+                    } else {
+                        // Юзер продал (мы купили)
+                        html += `<li class="text-rose-400">[${date}] <b>${item.type.toUpperCase()}</b>: Клиент продал ${item.amount} ${item.currency} за ${kgs} KGS</li>`;
+                    }
+                });
+                html += '</ul>';
+                consoleEl.innerHTML = html;
+
+            } catch (e) {
+                consoleEl.innerHTML = `<span class="text-red-400">Сервак лежит или вернул кринж. ${e.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>
